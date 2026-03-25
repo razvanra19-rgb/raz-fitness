@@ -108,6 +108,25 @@ db.py (SQLAlchemy + SQLite)
 
 Each source runs independently. If one fails, the others continue and results are logged to `sync_log`.
 
+## Dashboard
+
+The project includes a Streamlit dashboard for visualizing your health data.
+
+### Run locally
+
+```bash
+streamlit run src/raz_fitness/dashboard/app.py
+```
+
+This opens the dashboard at `http://localhost:8501` with four pages:
+
+- **Oura Ring** — sleep duration/stages, efficiency, HR/HRV, activity scores, readiness trends
+- **Garmin Runs** — distance, pace, heart rate, elevation, VO2 max over time
+- **RepCount** — workout log with volume and max weight progression per exercise
+- **Function Health** — biomarker values with reference range bands, filterable by category
+
+The dashboard reads directly from the SQLite database, so run a sync first to populate data.
+
 ## GitHub Actions
 
 A daily cron workflow runs at 8 AM UTC (`.github/workflows/daily_sync.yml`). Configure the required secrets in your repository settings. The SQLite database is uploaded as a build artifact with 90-day retention.

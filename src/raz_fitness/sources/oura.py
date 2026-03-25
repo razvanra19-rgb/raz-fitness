@@ -193,12 +193,19 @@ def parse_readiness_record(raw: dict) -> dict:
     }
 
 
-def sync_oura(session: Session, settings: Settings | None = None) -> int:
-    """Sync yesterday's Oura data to the database. Returns total records upserted."""
+def sync_oura(
+    session: Session,
+    settings: Settings | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> int:
+    """Sync Oura data to the database. Returns total records upserted.
+
+    Defaults to yesterday if no date range is provided.
+    """
     client_obj = OuraClient(settings)
-    target_date = yesterday()
-    start = target_date
-    end = target_date
+    start = start_date or yesterday()
+    end = end_date or start
     total = 0
 
     with httpx.Client() as http:

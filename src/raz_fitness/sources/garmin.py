@@ -85,14 +85,22 @@ def parse_garmin_activity(raw: dict) -> dict:
 
 
 def sync_garmin(
-    session: Session, settings: Settings | None = None, client: GarminClient | None = None,
+    session: Session,
+    settings: Settings | None = None,
+    client: GarminClient | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
 ) -> int:
-    """Sync yesterday's Garmin running data to the database. Returns records upserted."""
+    """Sync Garmin running data to the database. Returns records upserted.
+
+    Defaults to yesterday if no date range is provided.
+    """
     client = client or GarminClient(settings)
-    target_date = yesterday()
+    start = start_date or yesterday()
+    end = end_date or start
     total = 0
 
-    running = client.fetch_running_activities(target_date, target_date)
+    running = client.fetch_running_activities(start, end)
     for activity in running:
         activity_id = str(activity.get("activityId", ""))
         if not activity_id:

@@ -5,7 +5,7 @@ from datetime import date, datetime
 import pytest
 from sqlalchemy import inspect
 
-from raz_fitness.db import init_db, table_exists, upsert_record
+from raz_fitness.db import get_db_session, init_db, table_exists, upsert_record
 from raz_fitness.models import (
     FunctionHealthBiomarker,
     GarminActivity,
@@ -141,6 +141,50 @@ class TestUpsertRecord:
         log = db_session.query(SyncLog).first()
         assert log.source == "oura"
         assert log.records_fetched == 3
+
+
+class TestGetDbSession:
+    def test_session_commits_on_success(self, tmp_path):
+        url = f"sqlite:///{tmp_path}/session_test.db"
+        init_db(url)
+        gen = get_db_session(url)
+        session = next(gen)
+        session.add(OuraSleep(date=date(2025, 5, 1), efficiency=90))
+        try:
+            gen.send(None)
+        except StopIteration:
+            pass
+        # Verify committed by opening a new session
+        gen2 = get_db_session(url)
+        session2 = next(gen2)
+        record = session2.query(OuraSleep).first()
+        assert record is not None
+        assert record.efficiency == 90
+        try:
+            gen2.send(None)
+        except StopIteration:
+            pass
+
+    def test_session_rollback_on_exception(self, tmp_path):
+        url = f"sqlite:///{tmp_path}/session_test.db"
+        init_db(url)
+        gen = get_db_session(url)
+        session = next(gen)
+        session.add(OuraSleep(date=date(2025, 5, 2), efficiency=85))
+        # Simulate an error
+        try:
+            gen.throw(ValueError("test error"))
+        except ValueError:
+            pass
+        # The record should NOT be persisted
+        gen2 = get_db_session(url)
+        session2 = next(gen2)
+        record = session2.query(OuraSleep).filter_by(date=date(2025, 5, 2)).first()
+        assert record is None
+        try:
+            gen2.send(None)
+        except StopIteration:
+            pass
 
 
 class TestModelSchema:

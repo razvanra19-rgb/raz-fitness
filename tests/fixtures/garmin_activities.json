@@ -1,0 +1,47 @@
+[
+  {
+    "activityId": 12345678901,
+    "activityName": "Morning Run",
+    "activityType": {"typeKey": "running", "typeId": 1},
+    "startTimeLocal": "2025-01-15 07:00:00",
+    "distance": 5123.45,
+    "duration": 1560.0,
+    "averageSpeed": 3.28,
+    "averageHR": 155,
+    "maxHR": 178,
+    "calories": 420,
+    "elevationGain": 45.5,
+    "averageRunningCadenceInStepsPerMinute": 172.0,
+    "vO2MaxValue": 48.5
+  },
+  {
+    "activityId": 12345678902,
+    "activityName": "Cycling",
+    "activityType": {"typeKey": "cycling", "typeId": 2},
+    "startTimeLocal": "2025-01-15 17:00:00",
+    "distance": 20000.0,
+    "duration": 3600.0,
+    "averageSpeed": 5.56,
+    "averageHR": 140,
+    "maxHR": 165,
+    "calories": 550,
+    "elevationGain": 120.0,
+    "averageRunningCadenceInStepsPerMinute": null,
+    "vO2MaxValue": null
+  },
+  {
+    "activityId": 12345678903,
+    "activityName": "Trail Run",
+    "activityType": {"typeKey": "trail_running", "typeId": 3},
+    "startTimeLocal": "2025-01-16 06:30:00",
+    "distance": 8050.0,
+    "duration": 2880.0,
+    "averageSpeed": 2.79,
+    "averageHR": 162,
+    "maxHR": 185,
+    "calories": 680,
+    "elevationGain": 250.0,
+    "averageRunningCadenceInStepsPerMinute": 165.0,
+    "vO2MaxValue": 48.5
+  }
+]

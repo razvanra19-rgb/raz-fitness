@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id": "sleep_abc123",
+      "average_heart_rate": 52,
+      "average_hrv": 45,
+      "awake_time": 1800,
+      "bedtime_start": "2025-01-14T22:30:00-05:00",
+      "bedtime_end": "2025-01-15T06:45:00-05:00",
+      "day": "2025-01-15",
+      "deep_sleep_duration": 5400,
+      "efficiency": 88,
+      "latency": 600,
+      "light_sleep_duration": 14400,
+      "lowest_heart_rate": 48,
+      "rem_sleep_duration": 7200,
+      "time_in_bed": 29700,
+      "total_sleep_duration": 27000,
+      "type": "long_sleep",
+      "average_breath": 14.5,
+      "temperature_deviation": -0.2,
+      "restless_periods": 3
+    }
+  ],
+  "next_token": null
+}

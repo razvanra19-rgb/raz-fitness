@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "id": "readiness_abc123",
+      "contributors": {
+        "activity_balance": 80,
+        "body_temperature": 90,
+        "hrv_balance": 75,
+        "previous_day_activity": 85,
+        "previous_night": 88,
+        "recovery_index": 82,
+        "resting_heart_rate": 92,
+        "sleep_balance": 78
+      },
+      "day": "2025-01-15",
+      "score": 83,
+      "temperature_deviation": -0.15,
+      "temperature_trend_deviation": 0.05,
+      "timestamp": "2025-01-15T04:00:00+00:00"
+    }
+  ],
+  "next_token": null
+}

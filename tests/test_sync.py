@@ -11,7 +11,7 @@ from raz_fitness.models import (
     OuraSleep,
     SyncLog,
 )
-from raz_fitness.sync import log_sync_result, run_daily_sync
+from raz_fitness.sync import log_sync_result, main, parse_args, run_daily_sync
 
 
 @pytest.fixture()
@@ -113,7 +113,7 @@ class TestRunDailySync:
     def test_partial_failure_preserves_successful_data(self, init_sync_db):
         settings = init_sync_db
 
-        def mock_oura_sync(session, settings):
+        def mock_oura_sync(session, settings, **kwargs):
             from raz_fitness.db import upsert_record
             from raz_fitness.models import OuraSleep
             upsert_record(session, OuraSleep, {"date": date(2025, 1, 15)}, {"efficiency": 88})
@@ -154,3 +154,87 @@ class TestRunDailySync:
         sources = {log.source for log in session.query(SyncLog).all()}
         assert sources == {"oura", "garmin", "repcount", "function_health"}
         session.close()
+
+    def test_backfill_passes_dates_to_sources(self, init_sync_db):
+        settings = init_sync_db
+        start = date(2025, 1, 1)
+        end = date(2025, 1, 31)
+
+        with (
+            patch("raz_fitness.sync.sync_oura", return_value=10) as mock_oura,
+            patch("raz_fitness.sync.sync_garmin", return_value=5) as mock_garmin,
+            patch("raz_fitness.sync.sync_repcount", return_value=0),
+            patch("raz_fitness.sync.sync_function_health", return_value=0),
+        ):
+            results = run_daily_sync(settings, start_date=start, end_date=end)
+
+        assert results["oura"] == "success"
+        # Oura and Garmin should receive date params
+        _, oura_kwargs = mock_oura.call_args
+        assert oura_kwargs["start_date"] == start
+        assert oura_kwargs["end_date"] == end
+        _, garmin_kwargs = mock_garmin.call_args
+        assert garmin_kwargs["start_date"] == start
+        assert garmin_kwargs["end_date"] == end
+
+
+class TestParseArgs:
+    def test_no_args(self):
+        args = parse_args([])
+        assert args.start_date is None
+        assert args.end_date is None
+
+    def test_start_date_only(self):
+        args = parse_args(["--start-date", "2025-01-01"])
+        assert args.start_date == date(2025, 1, 1)
+        assert args.end_date is None
+
+    def test_both_dates(self):
+        args = parse_args(["--start-date", "2025-01-01", "--end-date", "2025-03-01"])
+        assert args.start_date == date(2025, 1, 1)
+        assert args.end_date == date(2025, 3, 1)
+
+    def test_invalid_date_format(self):
+        with pytest.raises(SystemExit):
+            parse_args(["--start-date", "not-a-date"])
+
+
+class TestMain:
+    def test_main_calls_sync_and_succeeds(self, init_sync_db):
+        settings = init_sync_db
+        with (
+            patch("raz_fitness.sync.get_settings", return_value=settings),
+            patch("raz_fitness.sync.sync_oura", return_value=1),
+            patch("raz_fitness.sync.sync_garmin", return_value=1),
+            patch("raz_fitness.sync.sync_repcount", return_value=0),
+            patch("raz_fitness.sync.sync_function_health", return_value=0),
+        ):
+            # Should not raise or call sys.exit
+            main([])
+
+    def test_main_exits_1_when_all_fail(self, init_sync_db):
+        settings = init_sync_db
+        with (
+            patch("raz_fitness.sync.get_settings", return_value=settings),
+            patch("raz_fitness.sync.sync_oura", side_effect=Exception("fail")),
+            patch("raz_fitness.sync.sync_garmin", side_effect=Exception("fail")),
+            patch("raz_fitness.sync.sync_repcount", side_effect=Exception("fail")),
+            patch("raz_fitness.sync.sync_function_health", side_effect=Exception("fail")),
+        ):
+            with pytest.raises(SystemExit) as exc_info:
+                main([])
+            assert exc_info.value.code == 1
+
+    def test_main_passes_dates_through(self, init_sync_db):
+        settings = init_sync_db
+        with (
+            patch("raz_fitness.sync.get_settings", return_value=settings),
+            patch("raz_fitness.sync.sync_oura", return_value=0) as mock_oura,
+            patch("raz_fitness.sync.sync_garmin", return_value=0),
+            patch("raz_fitness.sync.sync_repcount", return_value=0),
+            patch("raz_fitness.sync.sync_function_health", return_value=0),
+        ):
+            main(["--start-date", "2025-02-01", "--end-date", "2025-02-28"])
+        _, kwargs = mock_oura.call_args
+        assert kwargs["start_date"] == date(2025, 2, 1)
+        assert kwargs["end_date"] == date(2025, 2, 28)
